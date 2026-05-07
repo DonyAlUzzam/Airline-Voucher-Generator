@@ -120,16 +120,8 @@ npm install
 
 ## 3. Create environment file
 
-Create:
-
 ```bash
-.env
-```
-
-Add:
-
-```env
-VITE_API_BASE_URL=http://127.0.0.1:8000/api
+cp .env.example .env
 ```
 
 ## 4. Start frontend server
@@ -148,13 +140,97 @@ http://127.0.0.1:5173
 
 # API Endpoints
 
+## Check Existing Voucher
+
+### Endpoint
+
+```http
+POST /api/check
+```
+
+---
+
+### Request Body
+
+```json
+{
+  "flightNumber": "GA102",
+  "date": "2026-05-07"
+}
+```
+
+---
+
+### Success Response (Voucher Exists)
+
+Status:
+
+```http
+200 OK
+```
+
+Response:
+
+```json
+{
+  "exists": true
+}
+```
+
+---
+
+### Success Response (Voucher Not Found)
+
+Status:
+
+```http
+200 OK
+```
+
+Response:
+
+```json
+{
+  "exists": false
+}
+```
+
+---
+
+### Validation Error Response
+
+Status:
+
+```http
+422 Unprocessable Entity
+```
+
+Response:
+
+```json
+{
+  "message": "The given data was invalid.",
+  "errors": {
+    "flightNumber": [
+      "The flight number field is required."
+    ]
+  }
+}
+```
+
+---
+
 ## Generate Voucher
+
+### Endpoint
 
 ```http
 POST /api/generate
 ```
 
-Request Body:
+---
+
+### Request Body
 
 ```json
 {
@@ -163,6 +239,78 @@ Request Body:
   "flightNumber": "GA102",
   "date": "2026-05-07",
   "aircraft": "Airbus 320"
+}
+```
+
+---
+
+### Success Response
+
+Status:
+
+```http
+201 Created
+```
+
+Response:
+
+```json
+{
+  "success": true,
+  "data": {
+    "crewName": "Dony",
+    "crewId": "12345",
+    "flightNumber": "GA102",
+    "date": "2026-05-07",
+    "aircraft": "Airbus 320",
+    "seats": [
+      "12A",
+      "18C",
+      "25D"
+    ]
+  }
+}
+```
+
+---
+
+### Validation Error Response
+
+Status:
+
+```http
+422 Unprocessable Entity
+```
+
+Response:
+
+```json
+{
+  "message": "The given data was invalid.",
+  "errors": {
+    "name": [
+      "The name field is required."
+    ]
+  }
+}
+```
+
+---
+
+### Duplicate Voucher Response
+
+Status:
+
+```http
+422 Unprocessable Entity
+```
+
+Response:
+
+```json
+{
+  "success": false,
+  "message": "Vouchers already generated for this flight and date."
 }
 ```
 
